@@ -15,11 +15,11 @@ class Credentials:
 
     @classmethod
     def from_env(cls) -> "Credentials":
-        """Read credentials from LS_APP_KEY and LS_SECRET_KEY."""
-        app_key = os.getenv("LS_APP_KEY", "").strip()
-        secret_key = os.getenv("LS_SECRET_KEY", "").strip()
+        """Read credentials from APP_KEY and SECRET_KEY."""
+        app_key = os.getenv("APP_KEY", "").strip()
+        secret_key = os.getenv("SECRET_KEY", "").strip()
         if not app_key or not secret_key:
             raise ValueError(
-                "Set both LS_APP_KEY and LS_SECRET_KEY environment variables."
+                "Set both APP_KEY and SECRET_KEY environment variables."
             )
         return cls(app_key=app_key, secret_key=secret_key)
