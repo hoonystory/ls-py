@@ -8,9 +8,17 @@ Requires Python 3.10 or later.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-Application code lives under `src/ls_py/`, and automated tests live under `tests/`.
+### Credentials
+
+Copy `.env.example` to `.env` and replace the demo values with credentials issued for your LS OpenAPI account. The values in `.env.example` are intentionally fake and cannot authenticate. Never commit `.env` or real credentials.
+
+### Package layout
+
+- `src/ls_py/auth/`: credentials and OAuth token acquisition
+- `src/ls_py/news/`: NWS WebSocket subscription and message stream
+- `tests/`: offline unit tests (no live API connection)
