@@ -9,7 +9,7 @@ import requests
 
 from ls_py.auth.credentials import Credentials
 
-TOKEN_URL = "https://openapi.ebestsec.co.kr:8080/oauth2/token"
+TOKEN_URL = "https://openapi.ls-sec.co.kr:8080/oauth2/token"
 
 
 @dataclass(frozen=True)
