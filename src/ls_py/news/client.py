@@ -8,7 +8,7 @@ from typing import Any
 
 import websockets
 
-NEWS_WEBSOCKET_URL = "wss://openapi.ebestsec.co.kr:9443/websocket"
+NEWS_WEBSOCKET_URL = "wss://openapi.ls-sec.co.kr:9443/websocket"
 NEWS_REQUEST: dict[str, Any] = {
     "header": {"token": "", "tr_type": "3"},
     "body": {"tr_cd": "NWS", "tr_key": "NWS001"},
