@@ -2,7 +2,7 @@
 
 import pytest
 
-from ls_py.news.client import build_news_request
+from ls_py.news.realtime import build_news_request
 
 
 def test_news_request_includes_nws_subscription_and_token() -> None:
