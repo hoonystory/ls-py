@@ -1,5 +1,5 @@
 """Persistence adapters for application data."""
 
-from ls_py.storage.mongodb import MongoNewsRepository
+from ls_py.storage.mongodb import MongoDB, MongoNewsRepository
 
-__all__ = ["MongoNewsRepository"]
+__all__ = ["MongoDB", "MongoNewsRepository"]

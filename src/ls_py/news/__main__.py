@@ -11,7 +11,7 @@ from typing import Any
 from ls_py.auth import Credentials, LoginClient
 from ls_py.news.details import NewsPayload, process_news_queue
 from ls_py.news.realtime import get_news
-from ls_py.storage import MongoNewsRepository
+from ls_py.storage import MongoDB, MongoNewsRepository
 
 
 def handle_news_detail(
@@ -28,7 +28,8 @@ def handle_news_detail(
 async def main() -> None:
     credentials = Credentials.from_env()
     token = LoginClient(credentials).login()
-    repository = MongoNewsRepository.from_env()
+    mongodb = MongoDB.from_env()
+    repository = MongoNewsRepository.from_env(mongodb)
     queue: Queue[NewsPayload] = Queue()
     request_task = asyncio.create_task(
         process_news_queue(
@@ -65,7 +66,7 @@ async def main() -> None:
             await request_task
         except asyncio.CancelledError:
             pass
-        await asyncio.to_thread(repository.close)
+        await asyncio.to_thread(mongodb.close)
 
 
 if __name__ == "__main__":

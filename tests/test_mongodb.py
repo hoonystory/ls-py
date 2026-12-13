@@ -1,4 +1,4 @@
-"""Tests for MongoDB news persistence."""
+"""Tests for generic MongoDB access and news persistence."""
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -8,7 +8,43 @@ import pytest
 from ls_py.storage import mongodb
 
 
-def test_repository_upserts_news_by_realkey(monkeypatch) -> None:
+def test_mongodb_selects_arbitrary_database_and_collection(monkeypatch) -> None:
+    captured = {}
+
+    class FakeClient:
+        def __init__(self, uri, **kwargs):
+            self.admin = SimpleNamespace(
+                command=lambda name: captured.setdefault("ping", name)
+            )
+            captured["uri"] = uri
+
+        def __getitem__(self, database):
+            captured["database"] = database
+            return FakeDatabase()
+
+        def close(self):
+            captured["closed"] = True
+
+    class FakeDatabase:
+        def __getitem__(self, collection):
+            captured["collection"] = collection
+            return "selected collection"
+
+    monkeypatch.setattr(mongodb, "MongoClient", FakeClient)
+    client = mongodb.MongoDB("mongodb://test")
+
+    collection = client.get_collection("market_data", "prices")
+
+    assert collection == "selected collection"
+    assert captured["ping"] == "ping"
+    assert captured["uri"] == "mongodb://test"
+    assert captured["database"] == "market_data"
+    assert captured["collection"] == "prices"
+    client.close()
+    assert captured["closed"] is True
+
+
+def test_repository_upserts_news_by_realkey() -> None:
     captured = {}
 
     class FakeCollection:
@@ -17,51 +53,23 @@ def test_repository_upserts_news_by_realkey(monkeypatch) -> None:
             captured["replacement"] = replacement
             captured["upsert"] = upsert
 
-    class FakeClient:
-        def __init__(self, uri, **kwargs):
-            self.closed = False
-            self.admin = SimpleNamespace(
-                command=lambda name: captured.setdefault("ping", name)
-            )
-            captured["uri"] = uri
-            captured["client_options"] = kwargs
-
-        def __getitem__(self, database):
-            captured["database"] = database
-            return FakeDatabase()
-
-        def close(self):
-            self.closed = True
-            captured["closed"] = True
-
-    class FakeDatabase:
-        def __getitem__(self, collection):
-            captured["collection"] = collection
-            return FakeCollection()
-
-    monkeypatch.setattr(mongodb, "MongoClient", FakeClient)
-    repository = mongodb.MongoNewsRepository("mongodb://test", "test_db", "news")
+    repository = mongodb.MongoNewsRepository(FakeCollection())
     metadata = {
         "realkey": "news-1",
         "date": "20261213",
         "title": "Headline",
         "time": "224543",
     }
-    content = "Full story"
 
-    repository.save_news("news-1", metadata, content)
+    repository.save_news("news-1", metadata, "Full story")
 
-    assert captured["ping"] == "ping"
-    assert captured["uri"] == "mongodb://test"
-    assert captured["database"] == "test_db"
-    assert captured["collection"] == "news"
     assert captured["filter"] == {"_id": "news-1"}
     assert captured["replacement"]["_id"] == "news-1"
     assert "realkey" not in captured["replacement"]
     assert captured["replacement"]["date"] == "20261213"
     assert captured["replacement"]["title"] == "Headline"
     assert captured["replacement"]["time"] == "224543"
-    assert captured["replacement"]["content"] == content
+    assert captured["replacement"]["content"] == "Full story"
     assert "header" not in captured["replacement"]
     assert "realtime" not in captured["replacement"]
     assert "details" not in captured["replacement"]
@@ -70,7 +78,7 @@ def test_repository_upserts_news_by_realkey(monkeypatch) -> None:
     assert captured["upsert"] is True
 
 
-def test_repository_closes_client_when_connection_check_fails(
+def test_mongodb_closes_client_when_connection_check_fails(
     monkeypatch,
 ) -> None:
     class FakeClient:
@@ -95,6 +103,6 @@ def test_repository_closes_client_when_connection_check_fails(
     monkeypatch.setattr(mongodb, "MongoClient", create_client)
 
     with pytest.raises(mongodb.PyMongoError, match="offline"):
-        mongodb.MongoNewsRepository()
+        mongodb.MongoDB()
 
     assert clients[0].closed
