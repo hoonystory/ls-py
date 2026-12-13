@@ -41,3 +41,30 @@ def test_get_news_detail_rejects_empty_parameters(
 ) -> None:
     with pytest.raises(ValueError, match=missing):
         details.get_news_detail(access_token, news_number)
+
+
+def test_extract_news_content_joins_chunks_and_removes_block_label() -> None:
+    response = {
+        "t3102OutBlock1": [
+            {"sBody": "t3102OutBlock1  First paragraph\r\n"},
+            {"sBody": "Second paragraph"},
+        ],
+        "t3102OutBlock2": {"sTitle": "ignored response title"},
+    }
+
+    assert details.extract_news_content(response) == (
+        "First paragraph\r\nSecond paragraph"
+    )
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        None,
+        {},
+        {"t3102OutBlock1": [{"sBody": None}]},
+    ],
+)
+def test_extract_news_content_rejects_invalid_response(response) -> None:
+    with pytest.raises(details.NewsDetailFormatError):
+        details.extract_news_content(response)

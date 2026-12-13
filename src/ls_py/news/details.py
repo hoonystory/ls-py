@@ -10,9 +10,15 @@ from collections.abc import Callable
 from typing import Any
 
 import requests
+from pymongo.errors import PyMongoError
 
+NewsPayload = dict[str, Any]
 NEWS_DETAIL_URL = "https://openapi.ls-sec.co.kr:8080/stock/investinfo"
 NEWS_DETAIL_REQUEST_INTERVAL = 1.0
+
+
+class NewsDetailFormatError(ValueError):
+    """Raised when the news detail response has no usable article body."""
 
 
 def get_news_detail(
@@ -44,18 +50,46 @@ def get_news_detail(
     return response.json()
 
 
+def extract_news_content(response: Any) -> str:
+    """Join the sBody chunks returned by t3102OutBlock1."""
+    if not isinstance(response, dict):
+        raise NewsDetailFormatError("News detail response must be a JSON object.")
+
+    chunks = response.get("t3102OutBlock1")
+    if not isinstance(chunks, list):
+        raise NewsDetailFormatError(
+            "News detail response is missing t3102OutBlock1."
+        )
+
+    parts = []
+    for chunk in chunks:
+        if not isinstance(chunk, dict) or not isinstance(chunk.get("sBody"), str):
+            raise NewsDetailFormatError(
+                "News detail response contains an invalid sBody chunk."
+            )
+        parts.append(chunk["sBody"])
+
+    content = "".join(parts)
+    return content.removeprefix("t3102OutBlock1").lstrip()
+
+
 async def process_news_queue(
-    queue: Queue[str],
+    queue: Queue[NewsPayload],
     access_token: str,
-    on_result: Callable[[str, Any], None],
+    on_result: Callable[[str, NewsPayload, str], None],
     *,
     request_interval: float = NEWS_DETAIL_REQUEST_INTERVAL,
 ) -> None:
     """Fetch queued news sequentially, respecting the API request interval."""
     next_request_at = 0.0
     while True:
-        news_number = await queue.get()
+        news_payload = await queue.get()
+        body = news_payload.get("body")
+        news_number = body.get("realkey") if isinstance(body, dict) else None
         try:
+            if not isinstance(news_number, str) or not news_number:
+                continue
+
             delay = next_request_at - time.monotonic()
             if delay > 0:
                 await asyncio.sleep(delay)
@@ -64,8 +98,19 @@ async def process_news_queue(
             details = await asyncio.to_thread(
                 get_news_detail, access_token, news_number
             )
-            on_result(news_number, details)
-        except requests.RequestException as error:
+            try:
+                content = extract_news_content(details)
+            except NewsDetailFormatError as error:
+                print(
+                    f"News detail response invalid for {news_number}: {error}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                continue
+            await asyncio.to_thread(
+                on_result, news_number, body, content
+            )
+        except (requests.RequestException, PyMongoError) as error:
             print(
                 f"News detail request failed for {news_number}: {error}",
                 file=sys.stderr,

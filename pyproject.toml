@@ -12,6 +12,7 @@ license = { text = "Proprietary" }
 dependencies = [
     "requests>=2.31",
     "websockets>=12.0",
+    "pymongo>=4.6",
 ]
 
 [project.optional-dependencies]
