@@ -28,11 +28,19 @@ def test_main_queues_news_and_prints_detail_responses(
 
     class FakeRepository:
         @classmethod
-        def from_env(cls):
+        def from_env(cls, mongodb):
             return cls()
 
         def save_news(self, news_number, realtime_news, detail):
             saved.append((news_number, realtime_news, detail))
+
+        def close(self):
+            pass
+
+    class FakeMongoDB:
+        @classmethod
+        def from_env(cls):
+            return cls()
 
         def close(self):
             pass
@@ -70,6 +78,7 @@ def test_main_queues_news_and_prints_detail_responses(
         }
 
     monkeypatch.setattr(news_runner, "LoginClient", FakeLoginClient)
+    monkeypatch.setattr(news_runner, "MongoDB", FakeMongoDB)
     monkeypatch.setattr(news_runner, "MongoNewsRepository", FakeRepository)
     monkeypatch.setattr(news_runner, "get_news", fake_get_news)
     monkeypatch.setattr(news_details, "get_news_detail", fake_get_news_detail)
