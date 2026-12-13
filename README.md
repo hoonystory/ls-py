@@ -50,3 +50,7 @@ MongoDB documents store the real-time news body fields at the top level, use
 `_id` as the unique `realkey`, and store the joined `t3102OutBlock1.sBody`
 chunks in `content`. The garbled `t3102OutBlock2.sTitle` is not used; the title
 from the real-time news message is retained instead.
+
+The WebSocket subscription reconnects after network errors or server-initiated
+disconnects, including the daily server reset. Retries use exponential backoff
+from 1 second up to 60 seconds, and each connection sends a fresh subscription.
