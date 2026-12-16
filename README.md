@@ -84,11 +84,11 @@ from 1 second up to 60 seconds, and each connection sends a fresh subscription.
 Fetch one product group:
 
 ```shell
-python3 -m ls_py.futureoption.market_price NFU
+python3 -m ls_py.futureoption.market_data NFU
 ```
 
 Supported night-master groups are `NFU`, `NMF`, `NQF`, `NCF`, `NOP`, `NMO`,
-`NQO`, and `NWO`. Running `python3 -m ls_py.futureoption.market_price` fetches
+`NQO`, and `NWO`. Running `python3 -m ls_py.futureoption.market_data` fetches
 all groups sequentially, respecting the two-requests-per-second limit. Each
 successful request prints only its `t8455OutBlock` rows and stores new
 instruments in MongoDB at database `future-option`, collection `master`. The
@@ -96,11 +96,11 @@ instrument `shcode` is used as MongoDB `_id`; previously stored instruments are
 skipped without updating their existing documents. MongoDB uses `MONGODB_URI`
 or defaults to `mongodb://localhost:27017`.
 
-The shared market-price client also supports the index-futures master (`t8467`):
+The shared market-data client also supports the index-futures master (`t8467`):
 
 ```shell
-python3 -m ls_py.futureoption.market_price --service index-futures
-python3 -m ls_py.futureoption.market_price --service index-futures V
+python3 -m ls_py.futureoption.market_data --service index-futures
+python3 -m ls_py.futureoption.market_data --service index-futures V
 ```
 
 The index-futures `gubun` accepts `V`, `S`, `Q`, or an empty string (the default,
@@ -112,7 +112,7 @@ separate subpackages.
 Fetch the option master (`t8433`), which sends `dummy: ""` instead of `gubun`:
 
 ```shell
-python3 -m ls_py.futureoption.market_price --service option-master
+python3 -m ls_py.futureoption.market_data --service option-master
 ```
 
 The command prints only the successful response's `t8433OutBlock` rows.

@@ -1,4 +1,4 @@
-"""Shared LS OpenAPI client for futures and options market-price requests."""
+"""Shared LS OpenAPI client for futures and options market-data requests."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 import requests
 
-MARKET_PRICE_URL = "https://openapi.ls-sec.co.kr:8080/futureoption/market-data"
+MARKET_DATA_URL = "https://openapi.ls-sec.co.kr:8080/futureoption/market-data"
 REQUEST_INTERVAL_SECONDS = 0.5
 
 
@@ -16,7 +16,7 @@ class LSAPIError(RuntimeError):
     """Raised when LS OpenAPI reports an unsuccessful transaction."""
 
 
-class MarketPriceClient:
+class MarketDataClient:
     """Share authentication, request pacing, and response handling."""
 
     def __init__(
@@ -64,7 +64,7 @@ class MarketPriceClient:
 
             self._last_request_at = time.monotonic()
             response = requests.post(
-                MARKET_PRICE_URL,
+                MARKET_DATA_URL,
                 headers={
                     "content-type": "application/json; charset=utf-8",
                     "authorization": f"Bearer {self._access_token}",

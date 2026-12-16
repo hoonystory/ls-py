@@ -1,12 +1,12 @@
-"""Futures and options market-price master lookup services."""
+"""Futures and options market-data master lookup services."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from ls_py.futureoption.market_price.client import (
+from ls_py.futureoption.market_data.client import (
     LSAPIError,
-    MarketPriceClient,
+    MarketDataClient,
 )
 
 FUTUREOPTION_GUBUNS = (
@@ -28,9 +28,9 @@ INDEX_FUTURES_GUBUNS = (
 
 
 class FutureOptionMasterService:
-    """Request futureoption master data through the shared market-price client."""
+    """Request futureoption master data through the shared market-data client."""
 
-    def __init__(self, client: MarketPriceClient) -> None:
+    def __init__(self, client: MarketDataClient) -> None:
         self._client = client
 
     def get_night_futureoption_master(

@@ -1,4 +1,4 @@
-"""Fetch and print futures and options market-price master data."""
+"""Fetch, store, and print futures and options market-data master data."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import argparse
 import json
 
 from ls_py.auth import Credentials, LoginClient
-from ls_py.futureoption.market_price.client import MarketPriceClient
-from ls_py.futureoption.market_price.master import (
+from ls_py.futureoption.market_data.client import MarketDataClient
+from ls_py.futureoption.market_data.master import (
     FUTUREOPTION_GUBUNS,
     FutureOptionMasterService,
 )
@@ -16,7 +16,7 @@ from ls_py.storage import MongoDB, MongoFutureOptionMasterRepository
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Fetch LS futures and options market-price master data."
+        description="Fetch LS futures and options market-data master data."
     )
     parser.add_argument(
         "--service",
@@ -32,7 +32,7 @@ def main() -> None:
     args = parser.parse_args()
 
     token = LoginClient(Credentials.from_env()).login()
-    service = FutureOptionMasterService(MarketPriceClient(token.access_token))
+    service = FutureOptionMasterService(MarketDataClient(token.access_token))
     mongodb = MongoDB.from_env()
 
     try:

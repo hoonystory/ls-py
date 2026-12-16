@@ -2,7 +2,7 @@
 
 import sys
 
-from ls_py.futureoption.market_price import __main__ as runner
+from ls_py.futureoption.market_data import __main__ as runner
 
 
 def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) -> None:
@@ -27,7 +27,7 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
         def login(self):
             return type("FakeToken", (), {"access_token": "token"})()
 
-    class FakeMarketPriceClient:
+    class FakeMarketDataClient:
         def __init__(self, access_token):
             assert access_token == "token"
 
@@ -58,7 +58,7 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
 
     monkeypatch.setattr(runner, "Credentials", FakeCredentials)
     monkeypatch.setattr(runner, "LoginClient", FakeLoginClient)
-    monkeypatch.setattr(runner, "MarketPriceClient", FakeMarketPriceClient)
+    monkeypatch.setattr(runner, "MarketDataClient", FakeMarketDataClient)
     monkeypatch.setattr(runner, "FutureOptionMasterService", FakeMasterService)
     monkeypatch.setattr(runner, "MongoDB", FakeMongoDB)
     monkeypatch.setattr(
