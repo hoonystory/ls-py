@@ -22,6 +22,7 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
 - `src/ls_py/news/`: NWS WebSocket subscription and message stream
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
+- `src/ls_py/investor/`: real-time investor trading trend subscription
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -102,3 +103,18 @@ python3 -m ls_py.websocket
 The same operation is available to other code as
 `ls_py.websocket.clear_websocket_session(access_token)`. It is intentionally
 not called automatically during WebSocket reconnects.
+
+### Time-based investor trading trends
+
+Subscribe to BMT with a product code:
+
+```shell
+python3 -m ls_py.investor 001
+```
+
+The `tr_key` is optional; omit it to send an empty value. Supported codes are
+`001` (KOSPI), `101` (KP200), `301` (KOSDAQ), `550` (ELW), `560` (ETF), `600`
+(stock futures), `700` (call options), `800` (put options), `900` (futures),
+`940` (mini KP200 futures), `941`/`942` (mini KP200 call/put options), and
+`946`/`947` (KP200 weekly call/put options). The subscriber prints incoming
+messages and reconnects with backoff if the WebSocket is interrupted.
