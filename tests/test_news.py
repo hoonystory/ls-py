@@ -4,8 +4,9 @@ import asyncio
 
 import pytest
 
-from ls_py.news import realtime
-from ls_py.news.realtime import build_news_request
+from ls_py.realtime import client
+from ls_py.realtime import news as realtime
+from ls_py.realtime.news import build_news_request
 
 
 def test_news_request_includes_nws_subscription_and_token() -> None:
@@ -56,8 +57,8 @@ def test_get_news_reconnects_and_resubscribes(monkeypatch, capsys) -> None:
     async def fake_sleep(delay):
         retry_delays.append(delay)
 
-    monkeypatch.setattr(realtime.websockets, "connect", fake_connect)
-    monkeypatch.setattr(realtime.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(client.websockets, "connect", fake_connect)
+    monkeypatch.setattr(client.asyncio, "sleep", fake_sleep)
 
     async def collect_until_terminal_error():
         messages = []

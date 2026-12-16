@@ -20,8 +20,10 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 ### Package layout
 
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
-- `src/ls_py/news/`: NWS WebSocket subscription and message stream
+- `src/ls_py/realtime/`: real-time services and shared WebSocket reconnect handling
+- `src/ls_py/news/`: news details and persistence workflow
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
+- `src/ls_py/investor/`, `currency/`, `indices/`: service-specific commands
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -102,3 +104,46 @@ python3 -m ls_py.websocket
 The same operation is available to other code as
 `ls_py.websocket.clear_websocket_session(access_token)`. It is intentionally
 not called automatically during WebSocket reconnects.
+
+### Time-based investor trading trends
+
+Subscribe to BMT with a product code:
+
+```shell
+python3 -m ls_py.investor 001
+```
+
+The `tr_key` is optional; omit it to send an empty value. Supported codes are
+`001` (KOSPI), `101` (KP200), `301` (KOSDAQ), `550` (ELW), `560` (ETF), `600`
+(stock futures), `700` (call options), `800` (put options), `900` (futures),
+`940` (mini KP200 futures), `941`/`942` (mini KP200 call/put options), and
+`946`/`947` (KP200 weekly call/put options). The subscriber prints incoming
+messages and reconnects with backoff if the WebSocket is interrupted.
+
+### Real-time USD spot information
+
+Run the CUR WebSocket subscriber with its fixed `USD   ` subscription key:
+
+```shell
+python3 -m ls_py.currency
+```
+
+The subscriber prints incoming responses and reconnects with backoff if the
+WebSocket is interrupted.
+
+### Real-time US indices
+
+Run the MK2 subscriber with one of the supported index keys:
+
+```shell
+python3 -m ls_py.indices DJI@DJI
+```
+
+Supported keys are `DJI@DJI` (Dow Jones Industrial Average), `NAS@IXIC`
+(Nasdaq Composite), `SPI@SPX` (S&P 500), and `USI@SOXX` (Philadelphia
+Semiconductor Index). Keys are sent as 16-character fields padded with trailing
+spaces, matching the fixed-width WebSocket request format. The response body
+fields are documented in `src/ls_py/realtime/indices.py`; messages are printed
+as received and the subscriber reconnects with backoff. Real-time services
+share the connection and exponential-backoff implementation in
+`src/ls_py/realtime/client.py`.
