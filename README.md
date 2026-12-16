@@ -21,6 +21,7 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
 - `src/ls_py/news/`: NWS WebSocket subscription and message stream
+- `src/ls_py/websocket/`: explicit WebSocket session management utilities
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -54,3 +55,50 @@ from the real-time news message is retained instead.
 The WebSocket subscription reconnects after network errors or server-initiated
 disconnects, including the daily server reset. Retries use exponential backoff
 from 1 second up to 60 seconds, and each connection sends a fresh subscription.
+
+### KRX night futures and options master
+
+Fetch one product group:
+
+```shell
+python3 -m ls_py.futureoption.market_price NFU
+```
+
+Supported night-master groups are `NFU`, `NMF`, `NQF`, `NCF`, `NOP`, `NMO`,
+`NQO`, and `NWO`. Running `python3 -m ls_py.futureoption.market_price` fetches
+all groups sequentially, respecting the two-requests-per-second limit. Each
+successful request prints only its `t8455OutBlock` rows.
+
+The shared market-price client also supports the index-futures master (`t8467`):
+
+```shell
+python3 -m ls_py.futureoption.market_price --service index-futures
+python3 -m ls_py.futureoption.market_price --service index-futures V
+```
+
+The index-futures `gubun` accepts `V`, `S`, `Q`, or an empty string (the default,
+for KOSPI 200 futures). Successful calls print only `t8467OutBlock`. Both
+services share the same request client and rate limiter. Other futureoption
+service groups, such as charts, orders, and real-time prices, can be added as
+separate subpackages.
+
+Fetch the option master (`t8433`), which sends `dummy: ""` instead of `gubun`:
+
+```shell
+python3 -m ls_py.futureoption.market_price --service option-master
+```
+
+The command prints only the successful response's `t8433OutBlock` rows.
+
+### Clear WebSocket sessions
+
+Use this only when session cleanup is needed; it may disconnect active
+WebSocket clients for the account:
+
+```shell
+python3 -m ls_py.websocket
+```
+
+The same operation is available to other code as
+`ls_py.websocket.clear_websocket_session(access_token)`. It is intentionally
+not called automatically during WebSocket reconnects.
