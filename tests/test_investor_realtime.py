@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from ls_py.investor import realtime
+from ls_py.realtime import client
+from ls_py.realtime import investor as realtime
 
 
 def test_build_request_uses_bmt_and_requested_key() -> None:
@@ -69,8 +70,8 @@ def test_get_investor_trends_sends_request_and_reconnects(monkeypatch) -> None:
     async def no_wait(_delay):
         pass
 
-    monkeypatch.setattr(realtime.websockets, "connect", fake_connect)
-    monkeypatch.setattr(realtime.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(client.websockets, "connect", fake_connect)
+    monkeypatch.setattr(client.asyncio, "sleep", no_wait)
 
     async def collect():
         messages = []

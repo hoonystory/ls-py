@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 from ls_py.auth import Credentials, LoginClient
-from ls_py.currency.realtime import get_usd_realtime
+from ls_py.realtime.currency import get_usd_realtime
 
 
 async def run() -> None:

@@ -8,7 +8,7 @@ import json
 from typing import Any
 
 from ls_py.auth import Credentials, LoginClient
-from ls_py.investor.realtime import INVESTOR_TREND_KEYS, get_investor_trends
+from ls_py.realtime.investor import INVESTOR_TREND_KEYS, get_investor_trends
 
 
 async def run(tr_key: str) -> None:

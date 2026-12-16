@@ -8,7 +8,7 @@ import json
 from typing import Any
 
 from ls_py.auth import Credentials, LoginClient
-from ls_py.indices.us_realtime import US_INDEX_KEYS, get_us_index_realtime
+from ls_py.realtime.indices import US_INDEX_KEYS, get_us_index_realtime
 
 
 async def run(tr_key: str) -> None:
