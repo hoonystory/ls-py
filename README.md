@@ -24,6 +24,7 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
 - `src/ls_py/investor/`: real-time investor trading trend subscription
 - `src/ls_py/currency/`: real-time currency and USD spot information
+- `src/ls_py/indices/`: real-time market index data
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -130,3 +131,18 @@ python3 -m ls_py.currency
 
 The subscriber prints incoming responses and reconnects with backoff if the
 WebSocket is interrupted.
+
+### Real-time US indices
+
+Run the MK2 subscriber with one of the supported index keys:
+
+```shell
+python3 -m ls_py.indices DJI@DJI
+```
+
+Supported keys are `DJI@DJI` (Dow Jones Industrial Average), `NAS@IXIC`
+(Nasdaq Composite), `SPI@SPX` (S&P 500), and `USI@SOXX` (Philadelphia
+Semiconductor Index). Keys are sent as 16-character fields padded with trailing
+spaces, matching the fixed-width WebSocket request format. The response body
+fields are documented in `src/ls_py/indices/us_realtime.py`; messages are
+printed as received and the subscriber reconnects with backoff.
