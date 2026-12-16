@@ -5,7 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from ls_py.storage import mongodb
+from pymongo.errors import DuplicateKeyError
+
+from ls_py.storage import futureoption, mongodb, news
 
 
 def test_mongodb_selects_arbitrary_database_and_collection(monkeypatch) -> None:
@@ -53,7 +55,7 @@ def test_repository_upserts_news_by_realkey() -> None:
             captured["replacement"] = replacement
             captured["upsert"] = upsert
 
-    repository = mongodb.MongoNewsRepository(FakeCollection())
+    repository = news.MongoNewsRepository(FakeCollection())
     metadata = {
         "realkey": "news-1",
         "date": "20261213",
@@ -106,3 +108,54 @@ def test_mongodb_closes_client_when_connection_check_fails(
         mongodb.MongoDB()
 
     assert clients[0].closed
+
+
+def test_futureoption_repository_inserts_new_rows_and_skips_duplicates() -> None:
+    documents = {}
+
+    class FakeCollection:
+        def insert_one(self, document):
+            if document["_id"] in documents:
+                raise DuplicateKeyError("duplicate _id")
+            documents[document["_id"]] = document
+
+    repository = futureoption.MongoFutureOptionMasterRepository(FakeCollection())
+    rows = [
+        {
+            "hname": "C 2701   605.0",
+            "shcode": "B0171605",
+            "expcode": "KR4B01716053",
+            "hprice": "230.85",
+        },
+        {
+            "hname": "F 2703",
+            "shcode": "101W3000",
+            "expcode": "KR4101W30001",
+        },
+    ]
+
+    assert repository.save_new_master_rows(rows) == 2
+    assert repository.save_new_master_rows(rows) == 0
+    assert documents["B0171605"]["_id"] == "B0171605"
+    assert documents["B0171605"]["shcode"] == "B0171605"
+    assert documents["B0171605"]["hprice"] == "230.85"
+    assert len(documents) == 2
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"shcode": "B0171605", "expcode": "KR4B01716053"},
+        {"hname": "Option", "shcode": "", "expcode": "KR4B01716053"},
+        {"hname": "Option", "shcode": "B0171605", "expcode": "  "},
+    ],
+)
+def test_futureoption_repository_rejects_rows_missing_required_fields(row) -> None:
+    class FakeCollection:
+        def insert_one(self, document):
+            pytest.fail("invalid rows must not be inserted")
+
+    repository = futureoption.MongoFutureOptionMasterRepository(FakeCollection())
+
+    with pytest.raises(ValueError, match="hname, shcode, expcode"):
+        repository.save_new_master_rows([row])

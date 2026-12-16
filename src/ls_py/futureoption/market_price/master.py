@@ -10,16 +10,21 @@ from ls_py.futureoption.market_price.client import (
 )
 
 FUTUREOPTION_GUBUNS = (
-    "NFU",
-    "NMF",
-    "NQF",
-    "NCF",
-    "NOP",
-    "NMO",
-    "NQO",
-    "NWO",
+    "NFU",  # KOSPI 200 night futures
+    # "NMF",  # Mini night futures
+    # "NQF",  # KOSDAQ 150 night futures
+    # "NCF",  # Commodity night futures
+    "NOP",  # KOSPI 200 night options
+    # "NMO",  # Mini night options
+    # "NQO",  # KOSDAQ 150 night options
+    "NWO",  # Weekly night options
 )
-INDEX_FUTURES_GUBUNS = ("", "V", "S", "Q")
+INDEX_FUTURES_GUBUNS = (
+    "",  # KOSPI 200 index futures (default)
+    "V",  # Volatility index futures
+    "S",  # Sector index futures
+    "Q",  # KOSDAQ 150 index futures
+)
 
 
 class FutureOptionMasterService:
