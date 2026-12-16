@@ -21,6 +21,7 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
 - `src/ls_py/news/`: NWS WebSocket subscription and message stream
+- `src/ls_py/websocket/`: explicit WebSocket session management utilities
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -88,3 +89,16 @@ python3 -m ls_py.futureoption.market_price --service option-master
 ```
 
 The command prints only the successful response's `t8433OutBlock` rows.
+
+### Clear WebSocket sessions
+
+Use this only when session cleanup is needed; it may disconnect active
+WebSocket clients for the account:
+
+```shell
+python3 -m ls_py.websocket
+```
+
+The same operation is available to other code as
+`ls_py.websocket.clear_websocket_session(access_token)`. It is intentionally
+not called automatically during WebSocket reconnects.
