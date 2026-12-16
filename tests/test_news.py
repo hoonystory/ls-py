@@ -21,7 +21,7 @@ def test_news_request_rejects_empty_token() -> None:
         build_news_request("")
 
 
-def test_get_news_reconnects_and_resubscribes(monkeypatch, capsys) -> None:
+def test_get_news_reconnects_and_resubscribes(monkeypatch, caplog) -> None:
     attempts = []
     sent_subscriptions = []
     retry_delays = []
@@ -78,7 +78,7 @@ def test_get_news_reconnects_and_resubscribes(monkeypatch, capsys) -> None:
     assert len(attempts) == 3
     assert len(sent_subscriptions) == 1
     assert retry_delays == [1, 2]
-    assert "News WebSocket disconnected" in capsys.readouterr().err
+    assert "News WebSocket disconnected" in caplog.text
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,7 @@ from typing import Any
 import requests
 
 from ls_py.auth.credentials import Credentials
+from ls_py.auth.keychain import KeychainTokenStore
 
 TOKEN_URL = "https://openapi.ls-sec.co.kr:8080/oauth2/token"
 
@@ -23,9 +24,16 @@ class Token:
 class LoginClient:
     """Request an OAuth access token using app credentials."""
 
-    def __init__(self, credentials: Credentials, *, timeout: float = 10.0) -> None:
+    def __init__(
+        self,
+        credentials: Credentials,
+        *,
+        timeout: float = 10.0,
+        token_store: KeychainTokenStore | None = KeychainTokenStore(),
+    ) -> None:
         self._credentials = credentials
         self._timeout = timeout
+        self._token_store = token_store
 
     def login(self) -> Token:
         response = requests.post(
@@ -46,6 +54,8 @@ class LoginClient:
             raise ValueError("Token response did not contain a valid access_token.")
 
         expires_in = payload.get("expires_in")
+        if self._token_store is not None:
+            self._token_store.save_access_token(access_token, expires_in)
         return Token(
             access_token=access_token,
             expires_in=expires_in if isinstance(expires_in, int) else None,

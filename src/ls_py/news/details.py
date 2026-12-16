@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import sys
+import logging
 import time
 from asyncio import Queue
 from collections.abc import Callable
@@ -15,6 +15,7 @@ from pymongo.errors import PyMongoError
 NewsPayload = dict[str, Any]
 NEWS_DETAIL_URL = "https://openapi.ls-sec.co.kr:8080/stock/investinfo"
 NEWS_DETAIL_REQUEST_INTERVAL = 1.0
+logger = logging.getLogger(__name__)
 
 
 class NewsDetailFormatError(ValueError):
@@ -101,20 +102,20 @@ async def process_news_queue(
             try:
                 content = extract_news_content(details)
             except NewsDetailFormatError as error:
-                print(
-                    f"News detail response invalid for {news_number}: {error}",
-                    file=sys.stderr,
-                    flush=True,
+                logger.error(
+                    "News detail response invalid for %s: %s",
+                    news_number,
+                    error,
                 )
                 continue
             await asyncio.to_thread(
                 on_result, news_number, body, content
             )
         except (requests.RequestException, PyMongoError) as error:
-            print(
-                f"News detail request failed for {news_number}: {error}",
-                file=sys.stderr,
-                flush=True,
+            logger.error(
+                "News detail request failed for %s: %s",
+                news_number,
+                error,
             )
         finally:
             queue.task_done()
