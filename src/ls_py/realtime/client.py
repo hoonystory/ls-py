@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-import sys
+import logging
 import time
 from collections.abc import AsyncIterator
 from typing import Any
@@ -16,6 +16,7 @@ DEFAULT_WEBSOCKET_URL = "wss://openapi.ls-sec.co.kr:9443/websocket"
 RECONNECT_INITIAL_DELAY = 1.0
 RECONNECT_MAX_DELAY = 60.0
 STABLE_CONNECTION_SECONDS = 60.0
+logger = logging.getLogger(__name__)
 
 
 async def stream_websocket(
@@ -56,10 +57,8 @@ async def stream_websocket(
                 async for message in websocket:
                     yield message
         except (OSError, TimeoutError, WebSocketException) as error:
-            print(
-                f"{service_name} WebSocket disconnected: {error}",
-                file=sys.stderr,
-                flush=True,
+            logger.warning(
+                "%s WebSocket disconnected: %s", service_name, error
             )
 
         connection_duration = (
@@ -68,11 +67,10 @@ async def stream_websocket(
         if connection_duration >= stable_connection_seconds:
             reconnect_delay = reconnect_initial_delay
 
-        print(
-            f"Reconnecting to {service_name} WebSocket in "
-            f"{reconnect_delay:g} seconds.",
-            file=sys.stderr,
-            flush=True,
+        logger.warning(
+            "Reconnecting to %s WebSocket in %g seconds.",
+            service_name,
+            reconnect_delay,
         )
         await asyncio.sleep(reconnect_delay)
         reconnect_delay = min(reconnect_delay * 2, reconnect_max_delay)

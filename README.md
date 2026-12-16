@@ -17,6 +17,26 @@ python -m pytest
 
 Copy `.env.example` to `.env` and replace the demo values with credentials issued for your LS OpenAPI account. The values in `.env.example` are intentionally fake and cannot authenticate. Never commit `.env` or real credentials.
 
+OAuth access tokens are not printed by the client. To store one in the macOS
+Keychain, inject a `KeychainTokenStore` when creating the login client:
+
+```python
+from ls_py.auth import Credentials, KeychainTokenStore, LoginClient
+
+token_store = KeychainTokenStore()
+token = LoginClient(
+    Credentials.from_env(),
+    token_store=token_store,
+).login()
+```
+
+Retrieve the token later with `token_store.get_access_token()` or remove it
+with `token_store.delete_access_token()`. Tokens are stored with their
+expiration time when supplied by OAuth and are deleted when found expired.
+Do not print or log the returned token. Python's standard `logging` module is
+used for operational errors; applications can configure its handlers and
+levels at their entry point.
+
 ### Package layout
 
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
