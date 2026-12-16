@@ -23,6 +23,7 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 - `src/ls_py/news/`: NWS WebSocket subscription and message stream
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
 - `src/ls_py/investor/`: real-time investor trading trend subscription
+- `src/ls_py/currency/`: real-time currency and USD spot information
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -118,3 +119,14 @@ The `tr_key` is optional; omit it to send an empty value. Supported codes are
 `940` (mini KP200 futures), `941`/`942` (mini KP200 call/put options), and
 `946`/`947` (KP200 weekly call/put options). The subscriber prints incoming
 messages and reconnects with backoff if the WebSocket is interrupted.
+
+### Real-time USD spot information
+
+Run the CUR WebSocket subscriber with its fixed `USD   ` subscription key:
+
+```shell
+python3 -m ls_py.currency
+```
+
+The subscriber prints incoming responses and reconnects with backoff if the
+WebSocket is interrupted.
