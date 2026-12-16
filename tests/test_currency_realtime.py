@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from ls_py.currency import realtime
+from ls_py.realtime import client
+from ls_py.realtime import currency as realtime
 
 
 def test_build_usd_request_includes_padded_key() -> None:
@@ -54,8 +55,8 @@ def test_get_usd_realtime_sends_subscription_and_reconnects(monkeypatch) -> None
     async def no_wait(_delay):
         pass
 
-    monkeypatch.setattr(realtime.websockets, "connect", fake_connect)
-    monkeypatch.setattr(realtime.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(client.websockets, "connect", fake_connect)
+    monkeypatch.setattr(client.asyncio, "sleep", no_wait)
 
     async def collect():
         messages = []

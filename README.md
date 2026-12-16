@@ -20,11 +20,10 @@ Copy `.env.example` to `.env` and replace the demo values with credentials issue
 ### Package layout
 
 - `src/ls_py/auth/`: credentials and OAuth token acquisition
-- `src/ls_py/news/`: NWS WebSocket subscription and message stream
+- `src/ls_py/realtime/`: real-time services and shared WebSocket reconnect handling
+- `src/ls_py/news/`: news details and persistence workflow
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
-- `src/ls_py/investor/`: real-time investor trading trend subscription
-- `src/ls_py/currency/`: real-time currency and USD spot information
-- `src/ls_py/indices/`: real-time market index data
+- `src/ls_py/investor/`, `currency/`, `indices/`: service-specific commands
 - `src/ls_py/storage/`: MongoDB persistence adapters
 - `tests/`: offline unit tests (no live API connection)
 
@@ -144,5 +143,7 @@ Supported keys are `DJI@DJI` (Dow Jones Industrial Average), `NAS@IXIC`
 (Nasdaq Composite), `SPI@SPX` (S&P 500), and `USI@SOXX` (Philadelphia
 Semiconductor Index). Keys are sent as 16-character fields padded with trailing
 spaces, matching the fixed-width WebSocket request format. The response body
-fields are documented in `src/ls_py/indices/us_realtime.py`; messages are
-printed as received and the subscriber reconnects with backoff.
+fields are documented in `src/ls_py/realtime/indices.py`; messages are printed
+as received and the subscriber reconnects with backoff. Real-time services
+share the connection and exponential-backoff implementation in
+`src/ls_py/realtime/client.py`.

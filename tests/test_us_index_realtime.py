@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from ls_py.indices import us_realtime
+from ls_py.realtime import client
+from ls_py.realtime import indices as us_realtime
 
 
 @pytest.mark.parametrize(
@@ -72,8 +73,8 @@ def test_get_us_index_realtime_sends_subscription_and_reconnects(
     async def no_wait(_delay):
         pass
 
-    monkeypatch.setattr(us_realtime.websockets, "connect", fake_connect)
-    monkeypatch.setattr(us_realtime.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(client.websockets, "connect", fake_connect)
+    monkeypatch.setattr(client.asyncio, "sleep", no_wait)
 
     async def collect():
         messages = []

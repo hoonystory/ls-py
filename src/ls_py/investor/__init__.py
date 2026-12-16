@@ -1,6 +1,6 @@
-"""Investor trading-trend services."""
+"""Investor services."""
 
-from ls_py.investor.realtime import (
+from ls_py.realtime.investor import (
     INVESTOR_TREND_KEYS,
     build_investor_trend_request,
     get_investor_trends,

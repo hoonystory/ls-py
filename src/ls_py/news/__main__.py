@@ -10,7 +10,7 @@ from typing import Any
 
 from ls_py.auth import Credentials, LoginClient
 from ls_py.news.details import NewsPayload, process_news_queue
-from ls_py.news.realtime import get_news
+from ls_py.realtime.news import get_news
 from ls_py.storage import MongoDB, MongoNewsRepository
 
 
