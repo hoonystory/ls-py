@@ -44,7 +44,8 @@ levels at their entry point.
 - `src/ls_py/news/`: news details and persistence workflow
 - `src/ls_py/websocket/`: explicit WebSocket session management utilities
 - `src/ls_py/investor/`, `currency/`, `indices/`: service-specific commands
-- `src/ls_py/storage/`: MongoDB persistence adapters
+- `src/ls_py/storage/mongodb.py`: shared MongoDB connection management
+- `src/ls_py/storage/news.py` and `futureoption.py`: domain-specific persistence
 - `tests/`: offline unit tests (no live API connection)
 
 ### Run the real-time news subscriber
@@ -89,7 +90,11 @@ python3 -m ls_py.futureoption.market_price NFU
 Supported night-master groups are `NFU`, `NMF`, `NQF`, `NCF`, `NOP`, `NMO`,
 `NQO`, and `NWO`. Running `python3 -m ls_py.futureoption.market_price` fetches
 all groups sequentially, respecting the two-requests-per-second limit. Each
-successful request prints only its `t8455OutBlock` rows.
+successful request prints only its `t8455OutBlock` rows and stores new
+instruments in MongoDB at database `future-option`, collection `master`. The
+instrument `shcode` is used as MongoDB `_id`; previously stored instruments are
+skipped without updating their existing documents. MongoDB uses `MONGODB_URI`
+or defaults to `mongodb://localhost:27017`.
 
 The shared market-price client also supports the index-futures master (`t8467`):
 

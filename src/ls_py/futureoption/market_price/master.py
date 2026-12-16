@@ -5,17 +5,18 @@ from __future__ import annotations
 from typing import Any
 
 from ls_py.futureoption.market_price.client import (
+    LSAPIError,
     MarketPriceClient,
 )
 
 FUTUREOPTION_GUBUNS = (
     "NFU",  # KOSPI 200 night futures
-    "NMF",  # Mini night futures
-    "NQF",  # KOSDAQ 150 night futures
-    "NCF",  # Commodity night futures
+    # "NMF",  # Mini night futures
+    # "NQF",  # KOSDAQ 150 night futures
+    # "NCF",  # Commodity night futures
     "NOP",  # KOSPI 200 night options
-    "NMO",  # Mini night options
-    "NQO",  # KOSDAQ 150 night options
+    # "NMO",  # Mini night options
+    # "NQO",  # KOSDAQ 150 night options
     "NWO",  # Weekly night options
 )
 INDEX_FUTURES_GUBUNS = (
