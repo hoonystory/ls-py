@@ -106,3 +106,111 @@ def test_theme_client_rejects_invalid_configuration(
 ) -> None:
     with pytest.raises(ValueError):
         client.ThemeClient(access_token, timeout=timeout)
+
+
+def test_get_special_themes_posts_expected_request(monkeypatch) -> None:
+    captured = {}
+    rows = [{"tmname": "조선", "tmcode": "0030", "uprate": "100.00"}]
+
+    def fake_post(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {
+                "rsp_cd": "00000",
+                "rsp_msg": "조회완료",
+                "t1533OutBlock1": rows,
+                "t1533OutBlock": {"bdate": "20230605"},
+            },
+        )
+
+    monkeypatch.setattr(client.requests, "post", fake_post)
+    themes = client.SpecialThemeClient("test-token").get_special_themes(
+        gubun="3",
+        chgdate=2,
+    )
+
+    assert themes == rows
+    assert captured == {
+        "url": client.THEME_URL,
+        "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": "Bearer test-token",
+            "tr_cd": "t1533",
+            "tr_cont": "N",
+            "tr_cont_key": "",
+            "mac_address": "",
+        },
+        "json": {"t1533InBlock": {"gubun": "3", "chgdate": 2}},
+        "timeout": 10.0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("gubun", "chgdate"),
+    [("0", 0), ("9", 0), ("1", -1), ("1", True)],
+)
+def test_get_special_themes_rejects_invalid_parameters(
+    gubun: str, chgdate: int
+) -> None:
+    with pytest.raises(ValueError):
+        client.SpecialThemeClient("test-token").get_special_themes(
+            gubun=gubun,
+            chgdate=chgdate,
+        )
+
+
+def test_get_special_themes_respects_request_interval(monkeypatch) -> None:
+    now = [0.0]
+    sleeps = []
+
+    def fake_sleep(delay):
+        sleeps.append(delay)
+        now[0] += delay
+
+    monkeypatch.setattr(client.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(client.time, "sleep", fake_sleep)
+    monkeypatch.setattr(
+        client.requests,
+        "post",
+        lambda *args, **kwargs: SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {"rsp_cd": "00000", "t1533OutBlock1": []},
+        ),
+    )
+
+    theme_client = client.SpecialThemeClient("test-token")
+    theme_client.get_special_themes()
+    theme_client.get_special_themes()
+
+    assert sleeps == [1.0]
+
+
+@pytest.mark.parametrize(
+    ("response_payload", "error"),
+    [
+        ([], "JSON object"),
+        ({"rsp_cd": "00001", "rsp_msg": "조회 실패"}, "조회 실패"),
+        ({"rsp_cd": "00000", "t1533OutBlock1": {}}, "valid t1533OutBlock1"),
+        (
+            {"rsp_cd": "00000", "t1533OutBlock1": [{"tmname": "theme"}, None]},
+            "valid t1533OutBlock1",
+        ),
+    ],
+)
+def test_get_special_themes_validates_response(
+    monkeypatch, response_payload, error
+) -> None:
+    monkeypatch.setattr(
+        client.requests,
+        "post",
+        lambda *args, **kwargs: SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: response_payload,
+        ),
+    )
+    theme_client = client.SpecialThemeClient("test-token")
+
+    with pytest.raises(client.ThemeAPIError, match=error):
+        theme_client.get_special_themes()

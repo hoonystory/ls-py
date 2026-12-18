@@ -125,6 +125,21 @@ Fetch the t8425 theme list and print only its `t8425OutBlock` rows:
 python3 -m ls_py.stock.sector
 ```
 
+Fetch special-theme rankings (t1533). The default `gubun` is `1` (top
+percentage gainers); `chgdate` defaults to `0`:
+
+```shell
+python3 -m ls_py.stock.sector --special-themes
+python3 -m ls_py.stock.sector --special-themes --gubun 3 --chgdate 0
+```
+
+Supported `gubun` values are `1` (top percentage gainers), `2` (top
+percentage losers), `3` (top trading-volume increase), `4` (bottom
+trading-volume increase), `5` (highest advancing-stock ratio), `6` (lowest
+advancing-stock ratio), `7` (top gainers relative to the comparison date), and
+`8` (top losers relative to the comparison date). Requests are paced to no
+more than one per second. The command prints only the `t1533OutBlock1` rows.
+
 ### Clear WebSocket sessions
 
 Use this only when session cleanup is needed; it may disconnect active
