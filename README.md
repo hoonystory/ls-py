@@ -85,6 +85,8 @@ Fetch one product group:
 
 ```shell
 python3 -m ls_py.futureoption.market_data NFU
+# Equivalent service-specific entry point:
+python3 -m ls_py.futureoption.market_data.night_master NFU
 ```
 
 Supported night-master groups are `NFU`, `NMF`, `NQF`, `NCF`, `NOP`, `NMO`,
@@ -101,6 +103,8 @@ The shared market-data client also supports the index-futures master (`t8467`):
 ```shell
 python3 -m ls_py.futureoption.market_data --service index-futures
 python3 -m ls_py.futureoption.market_data --service index-futures V
+# Equivalent service-specific entry point:
+python3 -m ls_py.futureoption.market_data.index_futures V
 ```
 
 The index-futures `gubun` accepts `V`, `S`, `Q`, or an empty string (the default,
@@ -113,6 +117,8 @@ Fetch the option master (`t8433`), which sends `dummy: ""` instead of `gubun`:
 
 ```shell
 python3 -m ls_py.futureoption.market_data --service option-master
+# Equivalent service-specific entry point:
+python3 -m ls_py.futureoption.market_data.option_master
 ```
 
 The command prints only the successful response's `t8433OutBlock` rows.
@@ -122,6 +128,10 @@ Fetch one page of historical daily or minute bars (`t8427`):
 ```shell
 python3 -m ls_py.futureoption.market_data \
   --service historical-time \
+  --fo-gbn F --yyyy 2023 --mm 05 --cp-gbn 2 --actprice 0 \
+  --focode 101T6000 --dt-gbn D
+# Equivalent service-specific entry point:
+python3 -m ls_py.futureoption.market_data.historical_time \
   --fo-gbn F --yyyy 2023 --mm 05 --cp-gbn 2 --actprice 0 \
   --focode 101T6000 --dt-gbn D
 ```

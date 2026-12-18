@@ -1,13 +1,12 @@
 """Tests for t8427 historical futures/options time data."""
 
 from types import SimpleNamespace
-import sys
 
 import pytest
 import requests
 
 from ls_py.futureoption.market_data import chart, client
-from ls_py.futureoption.market_data import __main__ as runner
+from ls_py.futureoption.market_data import historical_time as runner
 
 
 def test_get_historical_time_data_posts_expected_request(monkeypatch) -> None:
@@ -313,22 +312,6 @@ def test_historical_time_cli_prints_result_without_opening_mongodb(
         "t8427OutBlock1": [{"date": "20230309", "close": "313.95"}],
     }
 
-    class FakeCredentials:
-        @classmethod
-        def from_env(cls):
-            return cls()
-
-    class FakeLoginClient:
-        def __init__(self, _credentials):
-            pass
-
-        def login(self):
-            return SimpleNamespace(access_token="test-token")
-
-    class FakeMarketDataClient:
-        def __init__(self, access_token):
-            assert access_token == "test-token"
-
     class FakeHistoricalTimeDataService:
         def __init__(self, _client):
             pass
@@ -337,27 +320,17 @@ def test_historical_time_cli_prints_result_without_opening_mongodb(
             captured.update(kwargs)
             return result
 
-    class UnusedMongoDB:
-        @classmethod
-        def from_env(cls):
-            pytest.fail("historical-time must not connect to MongoDB")
-
-    monkeypatch.setattr(runner, "Credentials", FakeCredentials)
-    monkeypatch.setattr(runner, "LoginClient", FakeLoginClient)
-    monkeypatch.setattr(runner, "MarketDataClient", FakeMarketDataClient)
+    monkeypatch.setattr(
+        runner, "create_market_data_client", lambda: "market client"
+    )
     monkeypatch.setattr(
         runner,
         "HistoricalTimeDataService",
         FakeHistoricalTimeDataService,
     )
-    monkeypatch.setattr(runner, "MongoDB", UnusedMongoDB)
-    monkeypatch.setattr(
-        sys,
-        "argv",
+
+    runner.main(
         [
-            "ls-py-future-option",
-            "--service",
-            "historical-time",
             "--fo-gbn",
             "F",
             "--yyyy",
@@ -372,10 +345,8 @@ def test_historical_time_cli_prints_result_without_opening_mongodb(
             "101T6000",
             "--dt-gbn",
             "D",
-        ],
+        ]
     )
-
-    runner.main()
 
     assert captured == {
         "fo_gbn": "F",

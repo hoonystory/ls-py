@@ -1,8 +1,9 @@
 """Tests for the future-option master CLI persistence workflow."""
 
-import sys
+from contextlib import contextmanager
 
-from ls_py.futureoption.market_data import __main__ as runner
+from ls_py.futureoption.market_data import __main__ as dispatcher
+from ls_py.futureoption.market_data import option_master
 
 
 def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) -> None:
@@ -15,22 +16,6 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
     ]
     captured = {}
 
-    class FakeCredentials:
-        @classmethod
-        def from_env(cls):
-            return cls()
-
-    class FakeLoginClient:
-        def __init__(self, _credentials):
-            pass
-
-        def login(self):
-            return type("FakeToken", (), {"access_token": "token"})()
-
-    class FakeMarketDataClient:
-        def __init__(self, access_token):
-            assert access_token == "token"
-
     class FakeMasterService:
         def __init__(self, _client):
             pass
@@ -38,37 +23,27 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
         def get_option_master(self):
             return rows
 
-    class FakeMongoDB:
-        @classmethod
-        def from_env(cls):
-            return cls()
-
-        def close(self):
-            captured["closed"] = True
-
     class FakeRepository:
-        @classmethod
-        def from_mongodb(cls, mongodb):
-            captured["mongodb"] = mongodb
-            return cls()
-
         def save_new_master_rows(self, master_rows):
             captured["rows"] = master_rows
             return 1
 
-    monkeypatch.setattr(runner, "Credentials", FakeCredentials)
-    monkeypatch.setattr(runner, "LoginClient", FakeLoginClient)
-    monkeypatch.setattr(runner, "MarketDataClient", FakeMarketDataClient)
-    monkeypatch.setattr(runner, "FutureOptionMasterService", FakeMasterService)
-    monkeypatch.setattr(runner, "MongoDB", FakeMongoDB)
+    @contextmanager
+    def fake_master_repository():
+        yield FakeRepository()
+        captured["closed"] = True
+
     monkeypatch.setattr(
-        runner, "MongoFutureOptionMasterRepository", FakeRepository
+        option_master, "create_market_data_client", lambda: "market client"
     )
     monkeypatch.setattr(
-        sys, "argv", ["ls-py-future-option-master", "--service", "option-master"]
+        option_master, "FutureOptionMasterService", FakeMasterService
+    )
+    monkeypatch.setattr(
+        option_master, "master_repository", fake_master_repository
     )
 
-    runner.main()
+    option_master.main([])
 
     assert captured["rows"] == rows
     assert captured["closed"] is True
@@ -76,3 +51,28 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
         '[\n  {\n    "hname": "C 2701   605.0",\n'
         '    "shcode": "B0171605",\n    "expcode": "KR4B01716053"\n  }\n]'
     )
+
+
+def test_dispatcher_routes_service_and_preserves_service_arguments(
+    monkeypatch,
+) -> None:
+    captured = {}
+    monkeypatch.setattr(
+        dispatcher.night_master,
+        "main",
+        lambda argv: captured.update({"service": "night-master", "argv": argv}),
+    )
+
+    dispatcher.main(["--service", "night-master", "NFU"])
+
+    assert captured == {"service": "night-master", "argv": ["NFU"]}
+
+
+def test_dispatcher_forwards_help_to_selected_service(capsys) -> None:
+    import pytest
+
+    with pytest.raises(SystemExit) as exit_info:
+        dispatcher.main(["--service", "historical-time", "--help"])
+
+    assert exit_info.value.code == 0
+    assert "--fo-gbn" in capsys.readouterr().out
