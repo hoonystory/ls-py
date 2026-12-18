@@ -14,6 +14,7 @@ from pymongo.errors import PyMongoError
 
 NewsPayload = dict[str, Any]
 NEWS_DETAIL_URL = "https://openapi.ls-sec.co.kr:8080/stock/investinfo"
+NEWS_DETAIL_TR_CODE = "t3102"
 NEWS_DETAIL_REQUEST_INTERVAL = 1.0
 logger = logging.getLogger(__name__)
 
@@ -39,7 +40,7 @@ def get_news_detail(
         headers={
             "content-type": "application/json; charset=utf-8",
             "authorization": f"Bearer {access_token}",
-            "tr_cd": "t3102",
+            "tr_cd": NEWS_DETAIL_TR_CODE,
             "tr_cont": "N",
             "tr_cont_key": "",
             "mac_address": "",

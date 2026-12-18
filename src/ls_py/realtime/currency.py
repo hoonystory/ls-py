@@ -14,7 +14,8 @@ from ls_py.realtime.client import (
 )
 
 USD_REALTIME_WEBSOCKET_URL = DEFAULT_WEBSOCKET_URL
-USD_TR_KEY = "USD   "
+USD_REALTIME_TR_CODE = "CUR"
+USD_TR_KEY = "USD"
 
 # CUR response body fields (all values are String):
 # time: 전송시간 (length 6)
@@ -37,7 +38,7 @@ def build_usd_realtime_request(access_token: str) -> dict[str, Any]:
         raise ValueError("access_token must not be empty.")
     return {
         "header": {"token": access_token, "tr_type": "3"},
-        "body": {"tr_cd": "CUR", "tr_key": USD_TR_KEY},
+        "body": {"tr_cd": USD_REALTIME_TR_CODE, "tr_key": USD_TR_KEY},
     }
 
 
