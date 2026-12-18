@@ -50,13 +50,47 @@ class MarketDataClient:
         input_data: dict[str, Any],
         output_block: str,
         gubun: str,
+        minimum_interval: float = REQUEST_INTERVAL_SECONDS,
     ) -> list[dict[str, Any]]:
         """Post a market-data transaction and return its output block."""
+        payload = self.post_market_data_response(
+            tr_code=tr_code,
+            input_block=input_block,
+            input_data=input_data,
+            gubun=gubun,
+            minimum_interval=minimum_interval,
+        )
+
+        output = payload.get(output_block)
+        if not isinstance(output, list) or not all(
+            isinstance(row, dict) for row in output
+        ):
+            raise LSAPIError(
+                f"Successful {tr_code} response for gubun {gubun!r} "
+                f"did not contain a valid {output_block} array."
+            )
+        return output
+
+    def post_market_data_response(
+        self,
+        *,
+        tr_code: str,
+        input_block: str,
+        input_data: dict[str, Any],
+        gubun: str,
+        minimum_interval: float = REQUEST_INTERVAL_SECONDS,
+    ) -> dict[str, Any]:
+        """Post a market-data transaction and return its full response."""
+        if minimum_interval < REQUEST_INTERVAL_SECONDS:
+            raise ValueError(
+                "minimum_interval must be at least 0.5 seconds."
+            )
+        request_interval = max(self._request_interval, minimum_interval)
         with self._request_lock:
             if self._last_request_at is not None:
                 delay = (
                     self._last_request_at
-                    + self._request_interval
+                    + request_interval
                     - time.monotonic()
                 )
                 if delay > 0:
@@ -90,12 +124,4 @@ class MarketDataClient:
                 f"{response_code!r} - {response_message}"
             )
 
-        output = payload.get(output_block)
-        if not isinstance(output, list) or not all(
-            isinstance(row, dict) for row in output
-        ):
-            raise LSAPIError(
-                f"Successful {tr_code} response for gubun {gubun!r} "
-                f"did not contain a valid {output_block} array."
-            )
-        return output
+        return payload

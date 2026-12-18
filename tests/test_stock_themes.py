@@ -249,7 +249,7 @@ def test_get_theme_stocks_posts_expected_request(monkeypatch) -> None:
         "url": client.THEME_URL,
         "headers": {
             "content-type": "application/json; charset=utf-8",
-            "authorization": "******",
+            "authorization": "Bearer test-token",
             "tr_cd": "t1537",
             "tr_cont": "N",
             "tr_cont_key": "",
