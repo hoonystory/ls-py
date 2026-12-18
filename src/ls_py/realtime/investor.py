@@ -14,6 +14,7 @@ from ls_py.realtime.client import (
 )
 
 INVESTOR_TREND_WEBSOCKET_URL = DEFAULT_WEBSOCKET_URL
+INVESTOR_TREND_TR_CODE = "BMT"
 INVESTOR_TREND_KEYS = (
     "001",  # 코스피
     "101",  # KP200
@@ -101,7 +102,7 @@ def build_investor_trend_request(
             "token": access_token,
             "tr_type": "3",  # 1: 계좌등록, 2: 계좌해제, 3: 실시간 시세 등록, 4: 실시간 시세 해제
         },
-        "body": {"tr_cd": "BMT", "tr_key": tr_key},
+        "body": {"tr_cd": INVESTOR_TREND_TR_CODE, "tr_key": tr_key},
     }
 
 

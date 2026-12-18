@@ -9,6 +9,7 @@ import requests
 WEBSOCKET_SESSION_CLEAR_URL = (
     "https://openapi.ls-sec.co.kr:8080/websocket/session/clear"
 )
+WEBSOCKET_SESSION_CLEAR_TR_CODE = "session/clear"
 
 
 def clear_websocket_session(
@@ -31,7 +32,7 @@ def clear_websocket_session(
         headers={
             "content-type": "application/json; charset=utf-8",
             "authorization": f"Bearer {access_token}",
-            "tr_cd": "session/clear",
+            "tr_cd": WEBSOCKET_SESSION_CLEAR_TR_CODE,
             "tr_cont": "N",
         },
         json={},

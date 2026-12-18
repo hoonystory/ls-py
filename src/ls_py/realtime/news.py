@@ -14,9 +14,10 @@ from ls_py.realtime.client import (
 )
 
 NEWS_WEBSOCKET_URL = DEFAULT_WEBSOCKET_URL
+NEWS_TR_CODE = "NWS"
 NEWS_REQUEST: dict[str, Any] = {
     "header": {"token": "", "tr_type": "3"},
-    "body": {"tr_cd": "NWS", "tr_key": "NWS001"},
+    "body": {"tr_cd": NEWS_TR_CODE, "tr_key": "NWS001"},
 }
 
 
@@ -26,7 +27,7 @@ def build_news_request(access_token: str) -> dict[str, Any]:
         raise ValueError("access_token must not be empty.")
     return {
         "header": {"token": access_token, "tr_type": "3"},
-        "body": {"tr_cd": "NWS", "tr_key": "NWS001"},
+        "body": {"tr_cd": NEWS_TR_CODE, "tr_key": "NWS001"},
     }
 
 

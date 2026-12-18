@@ -14,6 +14,7 @@ from ls_py.realtime.client import (
 )
 
 US_INDEX_WEBSOCKET_URL = DEFAULT_WEBSOCKET_URL
+US_INDEX_TR_CODE = "MK2"
 US_INDEX_TR_KEY_LENGTH = 16
 US_INDEX_KEYS = (
     "DJI@DJI",  # 다우산업
@@ -55,7 +56,7 @@ def build_us_index_request(access_token: str, tr_key: str) -> dict[str, Any]:
     return {
         "header": {"token": access_token, "tr_type": "3"},
         "body": {
-            "tr_cd": "MK2",
+            "tr_cd": US_INDEX_TR_CODE,
             "tr_key": tr_key.ljust(US_INDEX_TR_KEY_LENGTH),
         },
     }

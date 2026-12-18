@@ -9,6 +9,10 @@ from ls_py.futureoption.market_data.client import (
     MarketDataClient,
 )
 
+NIGHT_FUTUREOPTION_TR_CODE = "t8455"
+OPTION_MASTER_TR_CODE = "t8433"
+INDEX_FUTURES_MASTER_TR_CODE = "t8467"
+
 FUTUREOPTION_GUBUNS = (
     "NFU",  # KOSPI 200 night futures
     # "NMF",  # Mini night futures
@@ -44,7 +48,7 @@ class FutureOptionMasterService:
             )
 
         return self._client.post_market_data(
-            tr_code="t8455",
+            tr_code=NIGHT_FUTUREOPTION_TR_CODE,
             input_block="t8455InBlock",
             input_data={"gubun": gubun},
             output_block="t8455OutBlock",
@@ -54,7 +58,7 @@ class FutureOptionMasterService:
     def get_option_master(self) -> list[dict[str, Any]]:
         """Return t8433 option master rows."""
         return self._client.post_market_data(
-            tr_code="t8433",
+            tr_code=OPTION_MASTER_TR_CODE,
             input_block="t8433InBlock",
             input_data={"dummy": ""},
             output_block="t8433OutBlock",
@@ -72,7 +76,7 @@ class FutureOptionMasterService:
             )
 
         return self._client.post_market_data(
-            tr_code="t8467",
+            tr_code=INDEX_FUTURES_MASTER_TR_CODE,
             input_block="t8467InBlock",
             input_data={"gubun": gubun},
             output_block="t8467OutBlock",
