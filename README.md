@@ -117,6 +117,14 @@ python3 -m ls_py.futureoption.market_data --service option-master
 
 The command prints only the successful response's `t8433OutBlock` rows.
 
+### All stock themes
+
+Fetch the t8425 theme list and print only its `t8425OutBlock` rows:
+
+```shell
+python3 -m ls_py.stock.sector
+```
+
 ### Clear WebSocket sessions
 
 Use this only when session cleanup is needed; it may disconnect active
