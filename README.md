@@ -117,6 +117,22 @@ python3 -m ls_py.futureoption.market_data --service option-master
 
 The command prints only the successful response's `t8433OutBlock` rows.
 
+Fetch one page of historical daily or minute bars (`t8427`):
+
+```shell
+python3 -m ls_py.futureoption.market_data \
+  --service historical-time \
+  --fo-gbn F --yyyy 2023 --mm 05 --cp-gbn 2 --actprice 0 \
+  --focode 101T6000 --dt-gbn D
+```
+
+Use `--fo-gbn O` for options, `--cp-gbn 2` for calls or `3` for puts,
+`--dt-gbn M` for minute bars, and provide `--min-term 05` for a five-minute
+interval. Daily bars use an empty `min_term` by default. The command returns
+the `t8427OutBlock` cursor and `t8427OutBlock1` bars. To request the next page,
+pass the returned cursor values as `--date` and `--time`. The t8427 request
+interval is at least one second.
+
 ### All stock themes
 
 Fetch the t8425 theme list and print only its `t8425OutBlock` rows:
