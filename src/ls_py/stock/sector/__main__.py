@@ -6,17 +6,23 @@ import argparse
 import json
 
 from ls_py.auth import Credentials, LoginClient
-from ls_py.stock.sector import SpecialThemeClient, ThemeClient
+from ls_py.stock.sector import SpecialThemeClient, ThemeClient, ThemeStockClient
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Fetch themes from the LS stock-sector API."
     )
-    parser.add_argument(
+    query_type = parser.add_mutually_exclusive_group()
+    query_type.add_argument(
         "--special-themes",
         action="store_true",
         help="Fetch special-theme rankings (t1533) instead of all themes.",
+    )
+    query_type.add_argument(
+        "--theme-stocks",
+        metavar="TMCODE",
+        help="Fetch theme stock prices (t1537) for a four-digit theme code.",
     )
     parser.add_argument(
         "--gubun",
@@ -32,7 +38,11 @@ def main() -> None:
     )
     args = parser.parse_args()
     token = LoginClient(Credentials.from_env()).login()
-    if args.special_themes:
+    if args.theme_stocks is not None:
+        themes = ThemeStockClient(token.access_token).get_theme_stocks(
+            args.theme_stocks
+        )
+    elif args.special_themes:
         themes = SpecialThemeClient(token.access_token).get_special_themes(
             gubun=args.gubun,
             chgdate=args.chgdate,

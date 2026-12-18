@@ -214,3 +214,135 @@ def test_get_special_themes_validates_response(
 
     with pytest.raises(client.ThemeAPIError, match=error):
         theme_client.get_special_themes()
+
+
+def test_get_theme_stocks_posts_expected_request(monkeypatch) -> None:
+    captured = {}
+    summary = {"tmname": "증권", "tmcnt": 21, "upcnt": 17, "uprate": 80}
+    stocks = [
+        {
+            "hname": "유진투자증권",
+            "shcode": "001200",
+            "price": 3675,
+            "diff": "000.41",
+        }
+    ]
+
+    def fake_post(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {
+                "rsp_cd": "00000",
+                "rsp_msg": "정상적으로 조회가 완료되었습니다.",
+                "t1537OutBlock": summary,
+                "t1537OutBlock1": stocks,
+            },
+        )
+
+    monkeypatch.setattr(client.requests, "post", fake_post)
+    result = client.ThemeStockClient("test-token").get_theme_stocks("0151")
+
+    assert result == {"summary": summary, "stocks": stocks}
+    assert captured == {
+        "url": client.THEME_URL,
+        "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": "******",
+            "tr_cd": "t1537",
+            "tr_cont": "N",
+            "tr_cont_key": "",
+            "mac_address": "",
+        },
+        "json": {"t1537InBlock": {"tmcode": "0151"}},
+        "timeout": 10.0,
+    }
+
+
+@pytest.mark.parametrize("tmcode", ["", "151", "01510", "0A51", 151])
+def test_get_theme_stocks_rejects_invalid_theme_code(tmcode) -> None:
+    with pytest.raises(ValueError, match="four-digit string"):
+        client.ThemeStockClient("test-token").get_theme_stocks(tmcode)
+
+
+def test_get_theme_stocks_respects_request_interval(monkeypatch) -> None:
+    now = [0.0]
+    sleeps = []
+
+    def fake_sleep(delay):
+        sleeps.append(delay)
+        now[0] += delay
+
+    monkeypatch.setattr(client.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(client.time, "sleep", fake_sleep)
+    monkeypatch.setattr(
+        client.requests,
+        "post",
+        lambda *args, **kwargs: SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {
+                "rsp_cd": "00000",
+                "t1537OutBlock": {},
+                "t1537OutBlock1": [],
+            },
+        ),
+    )
+
+    theme_client = client.ThemeStockClient("test-token")
+    theme_client.get_theme_stocks("0151")
+    theme_client.get_theme_stocks("0151")
+
+    assert sleeps == [1.0]
+
+
+@pytest.mark.parametrize(
+    ("response_payload", "error"),
+    [
+        ([], "JSON object"),
+        ({"rsp_cd": "00001", "rsp_msg": "조회 실패"}, "조회 실패"),
+        (
+            {"rsp_cd": "00000", "t1537OutBlock": [], "t1537OutBlock1": []},
+            "valid t1537OutBlock object",
+        ),
+        (
+            {"rsp_cd": "00000", "t1537OutBlock": {}, "t1537OutBlock1": {}},
+            "valid t1537OutBlock1 array",
+        ),
+        (
+            {
+                "rsp_cd": "00000",
+                "t1537OutBlock": {},
+                "t1537OutBlock1": [{"shcode": "001200"}, None],
+            },
+            "valid t1537OutBlock1 array",
+        ),
+    ],
+)
+def test_get_theme_stocks_validates_response(
+    monkeypatch, response_payload, error
+) -> None:
+    monkeypatch.setattr(
+        client.requests,
+        "post",
+        lambda *args, **kwargs: SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: response_payload,
+        ),
+    )
+
+    with pytest.raises(client.ThemeAPIError, match=error):
+        client.ThemeStockClient("test-token").get_theme_stocks("0151")
+
+
+def test_get_theme_stocks_propagates_http_errors(monkeypatch) -> None:
+    def fake_post(*args, **kwargs):
+        def raise_for_status():
+            raise requests.HTTPError("server unavailable")
+
+        return SimpleNamespace(raise_for_status=raise_for_status)
+
+    monkeypatch.setattr(client.requests, "post", fake_post)
+
+    with pytest.raises(requests.HTTPError, match="server unavailable"):
+        client.ThemeStockClient("test-token").get_theme_stocks("0151")

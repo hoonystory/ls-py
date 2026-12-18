@@ -140,6 +140,15 @@ advancing-stock ratio), `7` (top gainers relative to the comparison date), and
 `8` (top losers relative to the comparison date). Requests are paced to no
 more than one per second. The command prints only the `t1533OutBlock1` rows.
 
+Fetch the stock prices and summary for a theme using its four-digit theme code:
+
+```shell
+python3 -m ls_py.stock.sector --theme-stocks 0151
+```
+
+The command prints the `t1537OutBlock` theme summary and `t1537OutBlock1`
+stock rows. Requests are paced to no more than one per second.
+
 ### Clear WebSocket sessions
 
 Use this only when session cleanup is needed; it may disconnect active
