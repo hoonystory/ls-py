@@ -92,8 +92,8 @@ python3 -m ls_py.futureoption.market_data.night_master NFU
 Supported night-master groups are `NFU`, `NMF`, `NQF`, `NCF`, `NOP`, `NMO`,
 `NQO`, and `NWO`. Running `python3 -m ls_py.futureoption.market_data` fetches
 all groups sequentially, respecting the two-requests-per-second limit. Each
-successful request prints only its `t8455OutBlock` rows and stores new
-instruments in MongoDB at database `future-option`, collection `master`. The
+successful request prints its `t8455OutBlock` rows as a pandas table and stores
+new instruments in MongoDB at database `future-option`, collection `master`. The
 instrument `shcode` is used as MongoDB `_id`; previously stored instruments are
 skipped without updating their existing documents. MongoDB uses `MONGODB_URI`
 or defaults to `mongodb://localhost:27017`.
@@ -108,8 +108,8 @@ python3 -m ls_py.futureoption.market_data.index_futures V
 ```
 
 The index-futures `gubun` accepts `V`, `S`, `Q`, or an empty string (the default,
-for KOSPI 200 futures). Successful calls print only `t8467OutBlock`. Both
-services share the same request client and rate limiter. Other futureoption
+for KOSPI 200 futures). Successful calls print `t8467OutBlock` as a pandas
+table. Both services share the same request client and rate limiter. Other futureoption
 service groups, such as charts, orders, and real-time prices, can be added as
 separate subpackages.
 
@@ -121,7 +121,23 @@ python3 -m ls_py.futureoption.market_data --service option-master
 python3 -m ls_py.futureoption.market_data.option_master
 ```
 
-The command prints only the successful response's `t8433OutBlock` rows.
+The command prints the successful response's `t8433OutBlock` rows as a pandas
+table.
+
+Fetch the options board (`t2301`) for a monthly or weekly contract:
+
+```shell
+python3 -m ls_py.futureoption.market_data.option_board_cli \
+  --yyyymm 202604 --gubun G
+# Weekly contract:
+python3 -m ls_py.futureoption.market_data.option_board_cli \
+  --yyyymm W1 --gubun W
+```
+
+`gubun` is `M` for mini, `G` for regular, or `W` for weekly options. The
+command prints the market summary and separate call/put quote tables. Omitting
+both options sends empty `yyyymm` and `gubun` values, matching the API sample
+request and allowing the API to choose its default board.
 
 Fetch one page of historical daily or minute bars (`t8427`):
 
@@ -139,9 +155,9 @@ python3 -m ls_py.futureoption.market_data.historical_time \
 Use `--fo-gbn O` for options, `--cp-gbn 2` for calls or `3` for puts,
 `--dt-gbn M` for minute bars, and provide `--min-term 05` for a five-minute
 interval. Daily bars use an empty `min_term` by default. The command returns
-the `t8427OutBlock` cursor and `t8427OutBlock1` bars. To request the next page,
-pass the returned cursor values as `--date` and `--time`. The t8427 request
-interval is at least one second.
+the `t8427OutBlock` cursor and `t8427OutBlock1` bars as a table. To request the
+next page, pass the returned cursor values as `--date` and `--time`. The t8427
+request interval is at least one second.
 
 ### All stock themes
 
