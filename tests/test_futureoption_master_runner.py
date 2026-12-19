@@ -2,6 +2,8 @@
 
 from contextlib import contextmanager
 
+import pandas as pd
+
 from ls_py.futureoption.market_data import __main__ as dispatcher
 from ls_py.futureoption.market_data import option_master
 
@@ -47,9 +49,12 @@ def test_option_master_cli_saves_rows_and_closes_mongodb(monkeypatch, capsys) ->
 
     assert captured["rows"] == rows
     assert captured["closed"] is True
-    assert capsys.readouterr().out.strip() == (
-        '[\n  {\n    "hname": "C 2701   605.0",\n'
-        '    "shcode": "B0171605",\n    "expcode": "KR4B01716053"\n  }\n]'
+    assert capsys.readouterr().out.rstrip("\n") == pd.DataFrame.from_records(
+        rows
+    ).to_string(
+        index=False,
+        max_rows=len(rows),
+        max_cols=None,
     )
 
 

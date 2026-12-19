@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 import requests
 
@@ -360,9 +361,9 @@ def test_historical_time_cli_prints_result_without_opening_mongodb(
         "date": "",
         "time": "",
     }
-    assert capsys.readouterr().out == (
-        '{\n  "t8427OutBlock": {\n    "date": "20230209",\n'
-        '    "time": ""\n  },\n  "t8427OutBlock1": [\n'
-        '    {\n      "date": "20230309",\n'
-        '      "close": "313.95"\n    }\n  ]\n}\n'
-    )
+    output = capsys.readouterr().out
+    expected_bars = pd.DataFrame.from_records(
+        result["t8427OutBlock1"]
+    ).to_string(index=False, max_rows=1, max_cols=None)
+    assert "t8427OutBlock: {'date': '20230209', 'time': ''}" in output
+    assert "t8427OutBlock1:\n" + expected_bars in output

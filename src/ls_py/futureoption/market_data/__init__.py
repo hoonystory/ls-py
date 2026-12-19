@@ -13,6 +13,10 @@ from ls_py.futureoption.market_data.master import (
     OPTION_MASTER_TR_CODE,
     FutureOptionMasterService,
 )
+from ls_py.futureoption.market_data.option_board import (
+    OPTION_BOARD_TR_CODE,
+    OptionBoardService,
+)
 
 __all__ = [
     "FUTUREOPTION_GUBUNS",
@@ -21,7 +25,9 @@ __all__ = [
     "INDEX_FUTURES_GUBUNS",
     "NIGHT_FUTUREOPTION_TR_CODE",
     "OPTION_MASTER_TR_CODE",
+    "OPTION_BOARD_TR_CODE",
     "FutureOptionMasterService",
     "HistoricalTimeDataService",
     "MarketDataClient",
+    "OptionBoardService",
 ]

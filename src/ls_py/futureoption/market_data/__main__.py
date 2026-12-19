@@ -10,6 +10,7 @@ from ls_py.futureoption.market_data import (
     historical_time,
     index_futures,
     night_master,
+    option_board_cli,
     option_master,
 )
 
@@ -17,6 +18,7 @@ SERVICE_MODULES = {
     "night-master": night_master,
     "index-futures": index_futures,
     "option-master": option_master,
+    "option-board": option_board_cli,
     "historical-time": historical_time,
 }
 

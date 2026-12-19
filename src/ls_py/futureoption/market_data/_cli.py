@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from contextlib import contextmanager
 from collections.abc import Iterator
 from typing import Any
+
+import pandas as pd
 
 from ls_py.auth import Credentials, LoginClient
 from ls_py.futureoption.market_data.client import MarketDataClient
@@ -19,8 +20,34 @@ def create_market_data_client() -> MarketDataClient:
 
 
 def print_json(data: Any) -> None:
-    """Print JSON data with Unicode preserved."""
-    print(json.dumps(data, ensure_ascii=False, indent=2), flush=True)
+    """Print arrays of records as pandas tables and retain non-array data."""
+    if isinstance(data, list):
+        _print_table(data)
+        return
+
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if isinstance(value, list):
+                print(f"{key}:")
+                _print_table(value)
+            else:
+                print(f"{key}: {value}")
+        return
+
+    print(data, flush=True)
+
+
+def _print_table(rows: list[Any]) -> None:
+    if not all(isinstance(row, dict) for row in rows):
+        raise TypeError("Table output requires a list of dictionaries.")
+    print(
+        pd.DataFrame.from_records(rows).to_string(
+            index=False,
+            max_rows=len(rows),
+            max_cols=None,
+        ),
+        flush=True,
+    )
 
 
 @contextmanager
